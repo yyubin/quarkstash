@@ -1,79 +1,76 @@
 # quarkstash
 
-This project uses Quarkus, the Supersonic Subatomic Java Framework.
+`quarkstash` is a Quarkus-based project for building a small Logstash-like event pipeline runtime.
 
-If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
+Current status:
 
-## Running the application in dev mode
+- Phase 0 complete: baseline project cleanup
+- Phase 1 complete: core domain types and plugin interfaces
+- Next target: single in-memory pipeline runner
 
-You can run your application in dev mode that enables live coding using:
+Implemented so far:
 
-```shell script
+- `Event` model
+- pipeline state model
+- input / filter / output plugin interfaces
+- plugin factory and registry
+- baseline system endpoint at `/api/v1/system`
+
+## Architecture Sketch
+
+```text
++---------+     +-------------------+     +-----------+     +----------+
+|  Input  | --> |  Pipeline Runner  | --> |  Filters  | --> | Outputs  |
++---------+     +-------------------+     +-----------+     +----------+
+      |                    |                      |                |
+      |                    v                      v                v
+      |              +-----------+         +-----------+    +-------------+
+      +------------> |   Event   | <------ | Metadata  |    | Retry / DLQ |
+                     +-----------+         +-----------+    +-------------+
+```
+
+Planned runtime flow:
+
+```text
+HTTP / Polling Input
+        ->
+Event Creation
+        ->
+Filter Chain
+        ->
+Output Fan-out
+        ->
+Elasticsearch / Stdout / DLQ
+```
+
+## Run
+
+Start in dev mode:
+
+```sh
 ./mvnw quarkus:dev
 ```
 
-> **_NOTE:_**  Quarkus now ships with a Dev UI, which is available in dev mode only at <http://localhost:8080/q/dev/>.
+Check baseline status:
 
-## Packaging and running the application
+```sh
+curl http://localhost:8080/api/v1/system
+```
 
-The application can be packaged using:
+Run tests:
 
-```shell script
+```sh
+./mvnw test
+```
+
+## Packaging
+
+```sh
 ./mvnw package
 ```
 
-It produces the `quarkus-run.jar` file in the `target/quarkus-app/` directory.
-Be aware that it’s not an _über-jar_ as the dependencies are copied into the `target/quarkus-app/lib/` directory.
+Run the packaged app:
 
-The application is now runnable using `java -jar target/quarkus-app/quarkus-run.jar`.
-
-If you want to build an _über-jar_, execute the following command:
-
-```shell script
-./mvnw package -Dquarkus.package.jar.type=uber-jar
+```sh
+java -jar target/quarkus-app/quarkus-run.jar
 ```
-
-The application, packaged as an _über-jar_, is now runnable using `java -jar target/*-runner.jar`.
-
-## Creating a native executable
-
-You can create a native executable using:
-
-```shell script
-./mvnw package -Dnative
-```
-
-Or, if you don't have GraalVM installed, you can run the native executable build in a container using:
-
-```shell script
-./mvnw package -Dnative -Dquarkus.native.container-build=true
-```
-
-You can then execute your native executable with: `./target/quarkstash-1.0.0-SNAPSHOT-runner`
-
-If you want to learn more about building native executables, please consult <https://quarkus.io/guides/maven-tooling>.
-
-## Related Guides
-
-- Scheduler ([guide](https://quarkus.io/guides/scheduler)): Schedule jobs and tasks
-- REST Jackson ([guide](https://quarkus.io/guides/rest#json-serialisation)): Jackson serialization support for Quarkus REST. This extension is not compatible with the quarkus-resteasy extension, or any of the extensions that depend on it
-- Reactive Routes ([guide](https://quarkus.io/guides/reactive-routes)): REST framework offering the route model to define non blocking endpoints
-- Elasticsearch Java Client ([guide](https://quarkus.io/guides/elasticsearch)): Connect to an Elasticsearch cluster using the Java client
-- YAML Configuration ([guide](https://quarkus.io/guides/config-yaml)): Use YAML to configure your Quarkus application
-- Micrometer metrics ([guide](https://quarkus.io/guides/micrometer)): Instrument the runtime and your application with dimensional metrics using Micrometer.
-
-## Provided Code
-
-### YAML Config
-
-Configure your application with YAML
-
-[Related guide section...](https://quarkus.io/guides/config-reference#configuration-examples)
-
-The Quarkus application configuration is located in `src/main/resources/application.yml`.
-
-### REST
-
-Easily start your REST Web Services
-
-[Related guide section...](https://quarkus.io/guides/getting-started-reactive#reactive-jax-rs-resources)
