@@ -1,2 +1,21 @@
-greeting:
-  message: "hello"
+quarkus:
+  application:
+    name: quarkstash
+  elasticsearch:
+    devservices:
+      enabled: false
+  log:
+    category:
+      "io.yyubin.quarkstash":
+        level: INFO
+
+quarkstash:
+  name: quarkstash
+  version: 0.1.0
+  runtime:
+    profile: local
+
+"%test":
+  quarkstash:
+    runtime:
+      profile: test
